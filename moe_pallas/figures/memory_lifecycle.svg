@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 440" width="920" height="440" role="img" aria-labelledby="title desc">
+  <title id="title">Fused memory movement and weight lifecycle</title>
+  <desc id="desc">HBM loads of X, W_up, gate, W_down into the fused program; intermediate activation inside the program; Y stored to HBM. Dashed coral ghost shows unfused Z[T,H] materialization. Does not claim full expert matrices stay in VMEM.</desc>
+  <defs>
+    <style>
+      .bg { fill: #f8fafc; }
+      .panel { fill: #ffffff; stroke: #64748b; stroke-width: 1.5; }
+      .hbm { fill: #e2e8f0; stroke: #475569; stroke-width: 1.5; }
+      .slateBox { fill: #f1f5f9; stroke: #64748b; stroke-width: 1.25; }
+      .tealBox { fill: #f0fdfa; stroke: #0d9488; stroke-width: 2; }
+      .ghost { fill: #fff1f2; stroke: #e11d48; stroke-width: 1.5; stroke-dasharray: 6 4; }
+      .label { font-family: system-ui, -apple-system, sans-serif; font-size: 12px; fill: #334155; }
+      .title { font-family: system-ui, -apple-system, sans-serif; font-size: 14px; font-weight: 600; fill: #0f172a; }
+      .small { font-family: system-ui, -apple-system, sans-serif; font-size: 11px; fill: #64748b; }
+      .coralNote { font-family: system-ui, -apple-system, sans-serif; font-size: 11px; fill: #be123c; }
+      .arrow { stroke: #334155; stroke-width: 1.5; fill: none; marker-end: url(#ah2); }
+      .ghostArrow { stroke: #e11d48; stroke-width: 1.25; fill: none; stroke-dasharray: 5 4; marker-end: url(#ahCoral); }
+    </style>
+    <marker id="ah2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#334155"/>
+    </marker>
+    <marker id="ahCoral" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#e11d48"/>
+    </marker>
+  </defs>
+  <rect class="bg" width="920" height="440"/>
+  <rect class="panel" x="24" y="16" width="872" height="408" rx="6"/>
+
+  <text class="title" x="40" y="42">Memory movement  fused sequence</text>
+  <text class="small" x="40" y="60">Solid = actual fused path. Dashed coral = traffic the unfused baseline would pay.</text>
+
+  <!-- HBM column -->
+  <rect class="hbm" x="48" y="88" width="160" height="280" rx="6"/>
+  <text class="title" x="128" y="112" text-anchor="middle" style="font-size:13px">HBM</text>
+  <rect class="slateBox" x="64" y="128" width="128" height="36" rx="3"/>
+  <text class="label" x="128" y="151" text-anchor="middle">X / tokens</text>
+  <rect class="slateBox" x="64" y="176" width="128" height="36" rx="3"/>
+  <text class="label" x="128" y="199" text-anchor="middle">W_up[e]</text>
+  <rect class="slateBox" x="64" y="224" width="128" height="36" rx="3"/>
+  <text class="label" x="128" y="247" text-anchor="middle">gate_sorted</text>
+  <rect class="slateBox" x="64" y="272" width="128" height="36" rx="3"/>
+  <text class="label" x="128" y="295" text-anchor="middle">W_down[e]</text>
+  <rect class="slateBox" x="64" y="320" width="128" height="36" rx="3"/>
+  <text class="label" x="128" y="343" text-anchor="middle">Y out</text>
+
+  <!-- arrows into program -->
+  <path class="arrow" d="M216 146 H280"/>
+  <path class="arrow" d="M216 194 H280"/>
+  <path class="arrow" d="M216 242 H280"/>
+  <path class="arrow" d="M216 290 H280"/>
+
+  <!-- Fused program -->
+  <rect class="tealBox" x="284" y="100" width="360" height="240" rx="8"/>
+  <text class="title" x="464" y="128" text-anchor="middle" style="fill:#0f766e">Fused Pallas program</text>
+  <text class="small" x="464" y="146" text-anchor="middle">program(e, k) · reuse=1</text>
+
+  <rect class="slateBox" x="310" y="164" width="140" height="32" rx="3"/>
+  <text class="label" x="380" y="185" text-anchor="middle">1. load tiles</text>
+  <rect class="slateBox" x="310" y="208" width="140" height="32" rx="3"/>
+  <text class="label" x="380" y="229" text-anchor="middle">2. up ’ Z_tile</text>
+  <rect class="tealBox" x="310" y="252" width="140" height="36" rx="3"/>
+  <text class="label" x="380" y="275" text-anchor="middle">3. A = ReLU(Z)</text>
+  <rect class="slateBox" x="470" y="208" width="150" height="32" rx="3"/>
+  <text class="label" x="545" y="229" text-anchor="middle">4. down · gate</text>
+  <rect class="slateBox" x="470" y="252" width="150" height="36" rx="3"/>
+  <text class="label" x="545" y="275" text-anchor="middle">5. Y_tile</text>
+
+  <text class="small" x="464" y="320" text-anchor="middle">Intermediate A stays inside the fused computation</text>
+  <text class="small" x="464" y="336" text-anchor="middle">(distinct from output Y)</text>
+
+  <!-- store back -->
+  <path class="arrow" d="M280 338 H216"/>
+
+  <!-- Ghost unfused -->
+  <rect class="ghost" x="680" y="140" width="180" height="120" rx="6"/>
+  <text class="coralNote" x="770" y="168" text-anchor="middle">Unfused ghost</text>
+  <text class="label" x="770" y="192" text-anchor="middle">Z [T, H]</text>
+  <text class="coralNote" x="770" y="214" text-anchor="middle">HBM write+read</text>
+  <text class="small" x="770" y="236" text-anchor="middle">avoided by fusion</text>
+  <path class="ghostArrow" d="M644 260 H676"/>
+
+  <text class="small" x="40" y="400">Illustrates the fused computation sequence; does not claim that complete expert weight matrices remain resident in VMEM.</text>
+</svg>

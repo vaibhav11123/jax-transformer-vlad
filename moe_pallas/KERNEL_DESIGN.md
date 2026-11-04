@@ -87,6 +87,10 @@ n_{\mathrm{valid}} = \min(BT,\ \mathrm{group\_sizes}[e] - k\cdot BT)
 
 If \(n_{\mathrm{valid}} \le 0\), the program is a no-op.
 
+![Program grid: initial mapping vs frozen control](figures/program_grid.svg)
+
+Panel A is the general/initial tile story; Panel B is the **implemented** balanced control (`grid=(E,1)`, `BT=tpe`, `reuse=1`) — do not conflate them.
+
 ### Masking
 
 - Empty expert (`group_sizes[e]=0`): all `k` no-ops.
@@ -138,6 +142,10 @@ control (mosaic_uniform_control):
 With `reuse=1`, **one program ↔ one token tile** per expert on the balanced headline. BlockSpecs map each program to that expert’s up/down weight blocks; the program processes its assigned tile. The intermediate activation remains inside the fused program rather than a full \(T\times H\) HBM tensor.
 
 This does **not** establish that the entire expert’s weight matrices remain resident simultaneously in VMEM throughout execution.
+
+![Fused memory movement and weight lifecycle](figures/memory_lifecycle.svg)
+
+Illustrates the fused computation sequence (including `gate_sorted`); the dashed coral ghost is the unfused `Z[T,H]` HBM traffic. Not a claim of full-matrix VMEM residency.
 
 ### Mosaic Execution Path
 

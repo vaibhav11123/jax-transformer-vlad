@@ -51,9 +51,17 @@ Per expert: \(Y = \mathrm{ReLU}(X W_{\mathrm{up}}) W_{\mathrm{down}} \cdot g\). 
 
 [`ragged_baseline.py`](ragged_baseline.py): two `jax.lax.ragged_dot` calls + ReLU + gate. The intermediate \(T\times H\) is written and read in HBM. StableHLO inspection shows specialised **`chlo.ragged_dot`** — this is a strong oracle, not a naive padded GEMM.
 
+![Unfused vs fused MoE paths](figures/moe_fusion.svg)
+
+Unfused materialises `Z[T,H]` in HBM between projections; fused keeps up → ReLU → down inside one Pallas program (ReLU is not eliminated).
+
 ### Fused Pallas Kernel
 
 [`pallas_kernel.py`](pallas_kernel.py): `_fused_moe_mosaic_uniform` (control). BlockSpecs map each program to that expert’s up/down weight blocks; with `reuse=1`, one program processes one token tile. Up → ReLU → down stay inside the fused computation.
+
+![Frozen mosaic_uniform_control execution](figures/pallas_execution.svg)
+
+`program(e, k)` under the frozen control (`BT=tpe`, `reuse=1`, `n_blocks=1`, `grid=(E,1)`), including `gate_sorted`.
 
 ### Routing and Execution
 
@@ -125,7 +133,7 @@ moe_pallas/
   KERNEL_DESIGN.md      # design + investigation record
   README.md             # this file
   results/              # comparison.csv, final_ab_summary.json, …
-  figures/              # latency_closeout.png (frozen)
+  figures/              # latency_closeout.png + technical SVGs
 ```
 
 Supporting probes (`shape_sweep.py`, `diagnose_routing.py`, `compiler_inspect.py`, …) live alongside; see the design doc for how they were used.
