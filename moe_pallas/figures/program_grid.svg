@@ -1,66 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 480" width="920" height="480" role="img" aria-labelledby="title desc">
   <title id="title">Program grid: initial mapping vs frozen balanced control</title>
-  <desc id="desc">Panel A shows general BT tiling with partial and empty tiles. Panel B shows implemented mosaic_uniform_control with grid (E,1), BT=tpe, reuse=1.</desc>
+  <desc id="desc">Panel A shows general BT tiling with partial tiles. Panel B shows implemented mosaic_uniform_control with grid (E,1).</desc>
   <defs>
-    <style>
-      .bg { fill: #f8fafc; }
-      .panel { fill: #ffffff; stroke: #64748b; stroke-width: 1.5; }
-      .slateBox { fill: #f1f5f9; stroke: #64748b; stroke-width: 1.25; }
-      .tealBox { fill: #ccfbf1; stroke: #0d9488; stroke-width: 1.5; }
-      .maskBox { fill: #fee2e2; stroke: #e11d48; stroke-width: 1; stroke-dasharray: 4 3; }
-      .emptyBox { fill: #e2e8f0; stroke: #94a3b8; stroke-width: 1; stroke-dasharray: 3 3; }
-      .label { font-family: system-ui, -apple-system, sans-serif; font-size: 12px; fill: #334155; }
-      .title { font-family: system-ui, -apple-system, sans-serif; font-size: 14px; font-weight: 600; fill: #0f172a; }
-      .small { font-family: system-ui, -apple-system, sans-serif; font-size: 11px; fill: #64748b; }
-      .badge { font-family: system-ui, -apple-system, sans-serif; font-size: 11px; fill: #0f766e; font-weight: 600; }
-    </style>
     <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
       <line x1="0" y1="0" x2="0" y2="6" stroke="#e11d48" stroke-width="1" opacity="0.45"/>
     </pattern>
   </defs>
-  <rect class="bg" width="920" height="480"/>
+  <rect fill="#f8fafc" width="920" height="480"/>
 
-  <!-- Panel A -->
-  <rect class="panel" x="24" y="16" width="872" height="210" rx="6"/>
-  <text class="title" x="40" y="40">Panel A  General / initial mapping</text>
-  <text class="small" x="40" y="58">group_sizes + prefix sums ’ token range per expert; tiles of size BT; last tile may be partial; empty experts ’ no-op</text>
+  <rect fill="#ffffff" stroke="#64748b" stroke-width="1.5" x="24" y="16" width="872" height="210" rx="6"/>
+  <text font-family="system-ui,sans-serif" font-size="14" font-weight="600" fill="#0f172a" x="40" y="40">Panel A - General / initial mapping</text>
+  <text font-family="system-ui,sans-serif" font-size="11" fill="#64748b" x="40" y="58">group_sizes + prefix sums -&gt; token range; tiles of size BT; last tile may be partial; empty experts -&gt; no-op</text>
 
-  <text class="label" x="40" y="88">Expert e tokens (example n_e &gt; BT)</text>
-  <!-- token bar -->
-  <rect class="slateBox" x="40" y="100" width="720" height="36" rx="2"/>
-  <rect class="tealBox" x="40" y="100" width="200" height="36"/>
-  <rect class="tealBox" x="240" y="100" width="200" height="36"/>
-  <rect class="tealBox" x="440" y="100" width="200" height="36"/>
-  <rect x="640" y="100" width="80" height="36" fill="url(#hatch)" stroke="#e11d48" stroke-width="1"/>
-  <rect class="emptyBox" x="720" y="100" width="40" height="36"/>
+  <text font-family="system-ui,sans-serif" font-size="12" fill="#334155" x="40" y="88">Expert e tokens (example n_e &gt; BT)</text>
+  <rect fill="#f1f5f9" stroke="#64748b" stroke-width="1.25" x="40" y="100" width="720" height="36" rx="2"/>
+  <rect fill="#ccfbf1" stroke="#0d9488" stroke-width="1.5" x="40" y="100" width="200" height="36"/>
+  <rect fill="#ccfbf1" stroke="#0d9488" stroke-width="1.5" x="240" y="100" width="200" height="36"/>
+  <rect fill="#ccfbf1" stroke="#0d9488" stroke-width="1.5" x="440" y="100" width="200" height="36"/>
+  <rect fill="url(#hatch)" stroke="#e11d48" stroke-width="1" x="640" y="100" width="80" height="36"/>
+  <rect fill="#e2e8f0" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 3" x="720" y="100" width="40" height="36"/>
 
-  <text class="small" x="140" y="122" text-anchor="middle">tile k=0</text>
-  <text class="small" x="340" y="122" text-anchor="middle">tile k=1</text>
-  <text class="small" x="540" y="122" text-anchor="middle">tile k=2</text>
-  <text class="small" x="680" y="122" text-anchor="middle">partial</text>
-  <text class="small" x="740" y="122" text-anchor="middle">pad</text>
+  <text font-family="system-ui,sans-serif" font-size="11" fill="#64748b" x="140" y="122" text-anchor="middle">tile k=0</text>
+  <text font-family="system-ui,sans-serif" font-size="11" fill="#64748b" x="340" y="122" text-anchor="middle">tile k=1</text>
+  <text font-family="system-ui,sans-serif" font-size="11" fill="#64748b" x="540" y="122" text-anchor="middle">tile k=2</text>
+  <text font-family="system-ui,sans-serif" font-size="11" fill="#64748b" x="680" y="122" text-anchor="middle">partial</text>
+  <text font-family="system-ui,sans-serif" font-size="11" fill="#64748b" x="740" y="122" text-anchor="middle">pad</text>
 
-  <text class="label" x="40" y="160">program(e,0)</text>
-  <text class="label" x="200" y="160">program(e,1)</text>
-  <text class="label" x="360" y="160">program(e,2)</text>
-  <text class="label" x="520" y="160">program(e,k_last)</text>
+  <text font-family="system-ui,sans-serif" font-size="12" fill="#334155" x="40" y="160">program(e,0)</text>
+  <text font-family="system-ui,sans-serif" font-size="12" fill="#334155" x="200" y="160">program(e,1)</text>
+  <text font-family="system-ui,sans-serif" font-size="12" fill="#334155" x="360" y="160">program(e,2)</text>
+  <text font-family="system-ui,sans-serif" font-size="12" fill="#334155" x="520" y="160">program(e,k_last)</text>
 
-  <text class="small" x="40" y="190">Initial design idea: grid ~ (E, T/BT	) upper bound; runtime sizes decide useful work. Not identical to the frozen control below.</text>
-  <text class="small" x="40" y="208">Skewed: some experts large (many k), others empty (no-op programs if launched on full static grid).</text>
+  <text font-family="system-ui,sans-serif" font-size="11" fill="#64748b" x="40" y="190">Initial design idea: grid ~ (E, ceil(T/BT)) upper bound; runtime sizes decide useful work.</text>
+  <text font-family="system-ui,sans-serif" font-size="11" fill="#64748b" x="40" y="208">Not identical to the frozen control below. Skewed: some experts many k; others empty.</text>
 
-  <!-- Panel B -->
-  <rect class="panel" x="24" y="244" width="872" height="216" rx="6"/>
-  <text class="title" x="40" y="268">Panel B  Frozen balanced control (implemented)</text>
-  <text class="badge" x="40" y="288">BT = tpe = 32 · reuse = 1 · n_blocks = 1 · grid = (E, 1)</text>
+  <rect fill="#ffffff" stroke="#64748b" stroke-width="1.5" x="24" y="244" width="872" height="216" rx="6"/>
+  <text font-family="system-ui,sans-serif" font-size="14" font-weight="600" fill="#0f172a" x="40" y="268">Panel B - Frozen balanced control (implemented)</text>
+  <text font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#0f766e" x="40" y="288">BT = tpe = 32 | reuse = 1 | n_blocks = 1 | grid = (E, 1)</text>
 
-  <text class="label" x="40" y="318">Each expert: n_e = T/E = 32 ’ exactly one full tile</text>
-  <rect class="tealBox" x="40" y="330" width="200" height="40" rx="3"/>
-  <text class="label" x="140" y="355" text-anchor="middle">program(e, 0) · BT=32</text>
+  <text font-family="system-ui,sans-serif" font-size="12" fill="#334155" x="40" y="318">Each expert: n_e = T/E = 32 -&gt; exactly one full tile</text>
+  <rect fill="#ccfbf1" stroke="#0d9488" stroke-width="1.5" x="40" y="330" width="200" height="40" rx="3"/>
+  <text font-family="system-ui,sans-serif" font-size="12" fill="#334155" x="140" y="355" text-anchor="middle">program(e, 0) | BT=32</text>
 
-  <text class="small" x="270" y="348">Launch: one program per expert along axis 0;</text>
-  <text class="small" x="270" y="364">second grid axis is a single block (n_blocks=1).</text>
+  <text font-family="system-ui,sans-serif" font-size="11" fill="#64748b" x="270" y="348">Launch: one program per expert along axis 0;</text>
+  <text font-family="system-ui,sans-serif" font-size="11" fill="#64748b" x="270" y="364">second grid axis is a single block (n_blocks=1).</text>
 
-  <rect class="slateBox" x="40" y="388" width="820" height="48" rx="4"/>
-  <text class="label" x="56" y="410">Do not conflate: Panel As multi-k tiling is the general/initial story; headline control uses BT=tpe so typically one tile and one program per expert.</text>
-  <text class="small" x="56" y="426">Source: _fused_moe_mosaic_uniform  grid=(E, n_blocks) with n_blocks=1 at control.</text>
+  <rect fill="#f1f5f9" stroke="#64748b" stroke-width="1.25" x="40" y="388" width="820" height="48" rx="4"/>
+  <text font-family="system-ui,sans-serif" font-size="12" fill="#334155" x="56" y="410">Do not conflate: Panel A is general/initial; headline control uses BT=tpe so one tile and one program per expert.</text>
+  <text font-family="system-ui,sans-serif" font-size="11" fill="#64748b" x="56" y="426">Source: _fused_moe_mosaic_uniform - grid=(E, n_blocks) with n_blocks=1 at control.</text>
 </svg>

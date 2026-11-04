@@ -1,81 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" width="920" height="420" role="img" aria-labelledby="title desc">
   <title id="title">Unfused ragged_dot vs fused Pallas MoE</title>
   <desc id="desc">Unfused path materialises Z[T,H] in HBM; fused path keeps up, ReLU, and down inside one Pallas program. ReLU is not eliminated.</desc>
   <defs>
-    <style>
-      .bg { fill: #f8fafc; }
-      .panel { fill: #ffffff; stroke: #64748b; stroke-width: 1.5; }
-      .slate { fill: #334155; }
-      .slateBox { fill: #f1f5f9; stroke: #64748b; stroke-width: 1.25; }
-      .coralBox { fill: #fff1f2; stroke: #e11d48; stroke-width: 2; }
-      .tealBox { fill: #f0fdfa; stroke: #0d9488; stroke-width: 2; }
-      .label { font-family: system-ui, -apple-system, sans-serif; font-size: 13px; fill: #334155; }
-      .title { font-family: system-ui, -apple-system, sans-serif; font-size: 15px; font-weight: 600; fill: #0f172a; }
-      .small { font-family: system-ui, -apple-system, sans-serif; font-size: 11px; fill: #64748b; }
-      .arrow { stroke: #334155; stroke-width: 1.5; fill: none; marker-end: url(#arrowHead); }
-      .coralNote { font-family: system-ui, -apple-system, sans-serif; font-size: 11px; fill: #be123c; font-weight: 600; }
-    </style>
     <marker id="arrowHead" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
       <path d="M0,0 L6,3 L0,6 Z" fill="#334155"/>
     </marker>
   </defs>
-  <rect class="bg" width="920" height="420"/>
+  <rect fill="#f8fafc" width="920" height="420"/>
 
-  <!-- Unfused panel -->
-  <rect class="panel" x="24" y="24" width="872" height="180" rx="6"/>
-  <text class="title" x="40" y="48">Unfused baseline (two ragged_dot)</text>
+  <rect fill="#ffffff" stroke="#64748b" stroke-width="1.5" x="24" y="24" width="872" height="180" rx="6"/>
+  <text font-family="system-ui,sans-serif" font-size="15" font-weight="600" fill="#0f172a" x="40" y="48">Unfused baseline (two ragged_dot)</text>
 
-  <rect class="slateBox" x="48" y="72" width="70" height="40" rx="4"/>
-  <text class="label" x="72" y="97" text-anchor="middle">X</text>
+  <rect fill="#f1f5f9" stroke="#64748b" stroke-width="1.25" x="48" y="72" width="70" height="40" rx="4"/>
+  <text font-family="system-ui,sans-serif" font-size="13" fill="#334155" x="83" y="97" text-anchor="middle">X</text>
 
-  <path class="arrow" d="M126 92 H156"/>
-  <rect class="slateBox" x="160" y="68" width="120" height="48" rx="4"/>
-  <text class="label" x="220" y="88" text-anchor="middle">ragged_dot</text>
-  <text class="small" x="220" y="104" text-anchor="middle">up D’H</text>
+  <path stroke="#334155" stroke-width="1.5" fill="none" marker-end="url(#arrowHead)" d="M126 92 H156"/>
+  <rect fill="#f1f5f9" stroke="#64748b" stroke-width="1.25" x="160" y="68" width="120" height="48" rx="4"/>
+  <text font-family="system-ui,sans-serif" font-size="13" fill="#334155" x="220" y="88" text-anchor="middle">ragged_dot</text>
+  <text font-family="system-ui,sans-serif" font-size="11" fill="#64748b" x="220" y="104" text-anchor="middle">up D-&gt;H</text>
 
-  <path class="arrow" d="M288 92 H318"/>
-  <rect class="coralBox" x="322" y="60" width="130" height="64" rx="4"/>
-  <text class="label" x="387" y="88" text-anchor="middle">Z [T, H]</text>
-  <text class="coralNote" x="387" y="108" text-anchor="middle">HBM write+read</text>
+  <path stroke="#334155" stroke-width="1.5" fill="none" marker-end="url(#arrowHead)" d="M288 92 H318"/>
+  <rect fill="#fff1f2" stroke="#e11d48" stroke-width="2" x="322" y="60" width="130" height="64" rx="4"/>
+  <text font-family="system-ui,sans-serif" font-size="13" fill="#334155" x="387" y="88" text-anchor="middle">Z [T, H]</text>
+  <text font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#be123c" x="387" y="108" text-anchor="middle">HBM write+read</text>
 
-  <path class="arrow" d="M460 92 H490"/>
-  <rect class="slateBox" x="494" y="72" width="70" height="40" rx="4"/>
-  <text class="label" x="529" y="97" text-anchor="middle">ReLU</text>
+  <path stroke="#334155" stroke-width="1.5" fill="none" marker-end="url(#arrowHead)" d="M460 92 H490"/>
+  <rect fill="#f1f5f9" stroke="#64748b" stroke-width="1.25" x="494" y="72" width="70" height="40" rx="4"/>
+  <text font-family="system-ui,sans-serif" font-size="13" fill="#334155" x="529" y="97" text-anchor="middle">ReLU</text>
 
-  <path class="arrow" d="M572 92 H602"/>
-  <rect class="slateBox" x="606" y="68" width="120" height="48" rx="4"/>
-  <text class="label" x="666" y="88" text-anchor="middle">ragged_dot</text>
-  <text class="small" x="666" y="104" text-anchor="middle">down H’D</text>
+  <path stroke="#334155" stroke-width="1.5" fill="none" marker-end="url(#arrowHead)" d="M572 92 H602"/>
+  <rect fill="#f1f5f9" stroke="#64748b" stroke-width="1.25" x="606" y="68" width="120" height="48" rx="4"/>
+  <text font-family="system-ui,sans-serif" font-size="13" fill="#334155" x="666" y="88" text-anchor="middle">ragged_dot</text>
+  <text font-family="system-ui,sans-serif" font-size="11" fill="#64748b" x="666" y="104" text-anchor="middle">down H-&gt;D</text>
 
-  <path class="arrow" d="M734 92 H764"/>
-  <rect class="slateBox" x="768" y="72" width="70" height="40" rx="4"/>
-  <text class="label" x="803" y="97" text-anchor="middle">Y</text>
+  <path stroke="#334155" stroke-width="1.5" fill="none" marker-end="url(#arrowHead)" d="M734 92 H764"/>
+  <rect fill="#f1f5f9" stroke="#64748b" stroke-width="1.25" x="768" y="72" width="70" height="40" rx="4"/>
+  <text font-family="system-ui,sans-serif" font-size="13" fill="#334155" x="803" y="97" text-anchor="middle">Y</text>
 
-  <text class="small" x="40" y="180">ReLU remains; cost is materialising the full intermediate activation in HBM.</text>
+  <text font-family="system-ui,sans-serif" font-size="11" fill="#64748b" x="40" y="180">ReLU remains; cost is materialising the full intermediate activation in HBM.</text>
 
-  <!-- Fused panel -->
-  <rect class="panel" x="24" y="220" width="872" height="180" rx="6"/>
-  <text class="title" x="40" y="244">Fused Pallas (mosaic_uniform_control)</text>
+  <rect fill="#ffffff" stroke="#64748b" stroke-width="1.5" x="24" y="220" width="872" height="180" rx="6"/>
+  <text font-family="system-ui,sans-serif" font-size="15" font-weight="600" fill="#0f172a" x="40" y="244">Fused Pallas (mosaic_uniform_control)</text>
 
-  <rect class="slateBox" x="48" y="288" width="70" height="40" rx="4"/>
-  <text class="label" x="72" y="313" text-anchor="middle">X</text>
+  <rect fill="#f1f5f9" stroke="#64748b" stroke-width="1.25" x="48" y="288" width="70" height="40" rx="4"/>
+  <text font-family="system-ui,sans-serif" font-size="13" fill="#334155" x="83" y="313" text-anchor="middle">X</text>
 
-  <path class="arrow" d="M126 308 H170"/>
-  <rect class="tealBox" x="174" y="268" width="520" height="80" rx="6"/>
-  <text class="title" x="434" y="292" text-anchor="middle" style="fill:#0f766e">Pallas program</text>
-  <rect class="slateBox" x="200" y="304" width="100" height="28" rx="3"/>
-  <text class="label" x="250" y="323" text-anchor="middle" style="font-size:12px">up</text>
-  <text class="label" x="318" y="323">’</text>
-  <rect class="slateBox" x="340" y="304" width="100" height="28" rx="3"/>
-  <text class="label" x="390" y="323" text-anchor="middle" style="font-size:12px">ReLU</text>
-  <text class="label" x="458" y="323">’</text>
-  <rect class="slateBox" x="480" y="304" width="100" height="28" rx="3"/>
-  <text class="label" x="530" y="323" text-anchor="middle" style="font-size:12px">down</text>
-  <text class="small" x="620" y="322">intermediate stays in program</text>
+  <path stroke="#334155" stroke-width="1.5" fill="none" marker-end="url(#arrowHead)" d="M126 308 H170"/>
+  <rect fill="#f0fdfa" stroke="#0d9488" stroke-width="2" x="174" y="268" width="520" height="80" rx="6"/>
+  <text font-family="system-ui,sans-serif" font-size="15" font-weight="600" fill="#0f766e" x="434" y="292" text-anchor="middle">Pallas program</text>
+  <rect fill="#f1f5f9" stroke="#64748b" stroke-width="1.25" x="200" y="304" width="100" height="28" rx="3"/>
+  <text font-family="system-ui,sans-serif" font-size="12" fill="#334155" x="250" y="323" text-anchor="middle">up</text>
+  <text font-family="system-ui,sans-serif" font-size="13" fill="#334155" x="318" y="323">-&gt;</text>
+  <rect fill="#f1f5f9" stroke="#64748b" stroke-width="1.25" x="340" y="304" width="100" height="28" rx="3"/>
+  <text font-family="system-ui,sans-serif" font-size="12" fill="#334155" x="390" y="323" text-anchor="middle">ReLU</text>
+  <text font-family="system-ui,sans-serif" font-size="13" fill="#334155" x="458" y="323">-&gt;</text>
+  <rect fill="#f1f5f9" stroke="#64748b" stroke-width="1.25" x="480" y="304" width="100" height="28" rx="3"/>
+  <text font-family="system-ui,sans-serif" font-size="12" fill="#334155" x="530" y="323" text-anchor="middle">down</text>
+  <text font-family="system-ui,sans-serif" font-size="11" fill="#64748b" x="600" y="322">intermediate in program</text>
 
-  <path class="arrow" d="M702 308 H764"/>
-  <rect class="slateBox" x="768" y="288" width="70" height="40" rx="4"/>
-  <text class="label" x="803" y="313" text-anchor="middle">Y</text>
+  <path stroke="#334155" stroke-width="1.5" fill="none" marker-end="url(#arrowHead)" d="M702 308 H764"/>
+  <rect fill="#f1f5f9" stroke="#64748b" stroke-width="1.25" x="768" y="288" width="70" height="40" rx="4"/>
+  <text font-family="system-ui,sans-serif" font-size="13" fill="#334155" x="803" y="313" text-anchor="middle">Y</text>
 
-  <text class="small" x="40" y="380">Fusion avoids the full Z[T,H] HBM round-trip; ReLU is still computed inside the program.</text>
+  <text font-family="system-ui,sans-serif" font-size="11" fill="#64748b" x="40" y="380">Fusion avoids the full Z[T,H] HBM round-trip; ReLU is still computed inside the program.</text>
 </svg>
