@@ -6,7 +6,7 @@ Vlad Feinberg exercises — built from scratch using JAX, Flax NNX, and Optax.
 - **Exercise 2:** Chinchilla scaling empirics in `chinchilla/`  
   Walkthrough: https://youtu.be/ji2_hHj-UI4  
   Report PDF: https://drive.google.com/file/d/1I59jP0TeVZS3I9O9pTMRt_lG1YfIEnZ7/view?usp=sharing
-- **Exercise 3:** MoE `ragged_dot` baseline (+ fused Pallas later) in [`moe_pallas/`](moe_pallas/README.md)
+- **Exercise 3:** fused MoE Pallas + `ragged_dot` baseline in [`moe_pallas/`](moe_pallas/README.md)
 
 ## What it does
 Trains a ~10M parameter transformer to perform up to 3-digit addition.
@@ -60,6 +60,7 @@ train.py            # training loop, Optax AdamW, W&B logging, generate()
                     # also logs N, D, C≈6ND for Chinchilla sweeps
 tests/
   test_shapes.py    # shape assertions for every component
+  test_moe.py       # MoE correctness (tiny float32)
 requirements.txt
 ```
 
@@ -73,6 +74,11 @@ chinchilla/
   isoflop_sweep.py, analyze_isoflop.py  # fixed-C IsoFLOP allocation
   results/                              # sweep_results.csv, isoflop_results.csv
   figures/                              # scaling + IsoFLOP plots
+```
+
+### Exercise 3 — folder `moe_pallas/`
+```
+moe_pallas/         # fused MoE Pallas + ragged_dot baseline
 ```
 
 ## Reproduce
@@ -91,6 +97,12 @@ cd jax-transformer-vlad
 pip install -r requirements.txt
 python train.py --wandb_mode disabled
 ```
+
+Exercise 3 correctness (CPU OK):
+```bash
+python -m pytest tests/test_moe.py -q
+```
+Headline MoE timings need Colab TPU v5e and jax 0.11.2 — see [`moe_pallas/README.md`](moe_pallas/README.md). Local `requirements.txt` pins jax 0.10.2 for Exercise 1 and does not reproduce those timings.
 
 ## Exercise 2 — Chinchilla scaling
 
@@ -124,6 +136,21 @@ python3 analyze_isoflop.py
 ### W&B projects
 - Exercise 1: `jax-transformer-vlad` (default in `config.py`)
 - Exercise 2: `vlad_exercise_2` (set by chinchilla sweep scripts)
+
+## Exercise 3 — MoE fused Pallas
+
+Fused expert up → ReLU → down in a Pallas Mosaic kernel, same-session A/B
+against `jax.lax.ragged_dot`. The exercise uses \(F>D\); here \(E\) is the expert
+count and \(E \equiv F\) (regime \(E>D\)).
+
+### Results
+- Device: Colab TPU v5e, jax 0.11.2; shape `T=8192,E=256,D=128,H=512` bf16
+- Balanced `proj`: **1.21×** (0.400 → 0.331 ms)
+- Balanced `full`: **1.09×** (0.432 → 0.396 ms)
+- Control: `mosaic_uniform_control` (`BT=32`, `reuse=1`), run_id `20261104T180210Z`
+
+Details: [`moe_pallas/README.md`](moe_pallas/README.md).  
+Figure: [`moe_pallas/figures/latency_closeout.png`](moe_pallas/figures/latency_closeout.png).
 
 ## Dependencies
 Core: jax, flax, optax, wandb, numpy, matplotlib.

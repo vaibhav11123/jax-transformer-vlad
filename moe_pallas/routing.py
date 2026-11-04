@@ -1,4 +1,10 @@
-"""Top-1 expert assignment, sort order, and group sizes for ragged_dot."""
+"""Top-1 expert assignment, sort order, and group sizes for ragged_dot / MoE.
+
+Returns (expert_ids, sorted_order, group_sizes):
+  - expert_ids[t] = expert for token t
+  - sorted_order gathers tokens into expert-contiguous order for ragged_dot
+  - group_sizes[e] = number of tokens routed to expert e (sums to T)
+"""
 import numpy as np
 import jax.numpy as jnp
 
@@ -10,7 +16,7 @@ def make_routing(token_count, expert_count, seed=0, distribution="balanced"):
     rng = np.random.default_rng(seed)
 
     if distribution == "balanced":
-        # Benchmark convenience: equal tokens per expert.
+        # Benchmark convenience: equal tokens per expert (T % E == 0).
         if token_count % expert_count:
             raise ValueError("balanced routing requires T divisible by E")
         expert_ids = np.tile(
@@ -18,6 +24,7 @@ def make_routing(token_count, expert_count, seed=0, distribution="balanced"):
         )
         rng.shuffle(expert_ids)
     elif distribution == "skewed":
+        # Heavy first expert (~50%); remainder split — stress non-uniform paths.
         if expert_count < 2:
             raise ValueError("skewed routing requires E >= 2")
         probabilities = np.full(expert_count, 0.5 / (expert_count - 1))
