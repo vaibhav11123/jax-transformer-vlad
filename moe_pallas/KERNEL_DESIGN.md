@@ -31,15 +31,15 @@ Unfused intermediate (write+read of $T \times H$): $\Delta B = 2bTH$ under usual
 
 Idealized HBM traffic / arithmetic intensity (weights read **once** — optimistic; real `ragged_dot` may reload tiles):
 
-$$
+```math
 B_{\mathrm{unfused}} \approx b(2TD + 2TH + 2EDH),\quad
 AI_{\mathrm{unfused}} \approx \frac{2/b}{1/H+1/D+E/T}
-$$
+```
 
-$$
+```math
 B_{\mathrm{fused}} \approx b(2TD + 2EDH),\quad
 AI_{\mathrm{fused}} \approx \frac{2/b}{1/H+E/T}
-$$
+```
 
 These are **estimates**, not measured HBM. With bf16 ($b=2$) at the headline shape: $AI_{\mathrm{unfused}}\approx 24.4$, $AI_{\mathrm{fused}}\approx 30.1$ FLOPs/byte. Idealized traffic $B_u\approx 88.1$ MB, $B_f\approx 71.3$ MB $\Rightarrow$ fusion traffic ratio $\approx 1.24\times$. Intermediate alone ($T \times H$ write+read) $\approx 16.8$ MB.
 
@@ -66,30 +66,48 @@ Pin: Colab TPU headline timings used jax **0.11.2**, device `TPU v5 lite` / v5e.
 
 Static grid (v1):
 
-$$
+```math
 (E,\ \lceil T / BT \rceil)
-$$
+```
 
 ### Expert-to-Token Mapping
 
 Prefix sums:
 
-$$
+```math
 s_e = \sum_{i=0}^{e-1} \mathrm{group\_sizes}[i]
-$$
+```
 
 Program `(e, k)` owns:
 
-$$
+```math
 t_{\mathrm{start}} = s_e + k\cdot BT,\qquad
 n_{\mathrm{valid}} = \min(BT,\ \mathrm{group\_sizes}[e] - k\cdot BT)
-$$
+```
 
 If $n_{\mathrm{valid}} \le 0$, the program is a no-op.
 
-![Program grid: initial mapping vs frozen control](figures/program_grid.svg)
+**Panel A** — general/initial tile story (`group_sizes` → token range → tiles → programs):
 
-Panel A is the general/initial tile story; Panel B is the **implemented** balanced control (`grid=(E,1)`, `BT=tpe`, `reuse=1`) — do not conflate them.
+```mermaid
+flowchart TB
+  GS["group_sizes + prefix"] --> Range["token range for e"]
+  Range --> T0["tile k=0"]
+  Range --> T1["tile k=1"]
+  Range --> Tlast["tile k last"]
+  T0 --> P0["program e,0"]
+  T1 --> P1["program e,1"]
+  Tlast --> Plast["program e,k_last"]
+```
+
+**Panel B** — **implemented** balanced control (`grid=(E,1)`, `BT=tpe`, `reuse=1`). Do not conflate with Panel A:
+
+```mermaid
+flowchart LR
+  Ctrl["BT = tpe, reuse=1"] --> Grid["grid = E x 1"]
+  Grid --> Ponly["program e,0"]
+  Ponly --> Tile["one full tile"]
+```
 
 ### Masking
 
@@ -107,7 +125,7 @@ Panel A is the general/initial tile story; Panel B is the **implemented** balanc
 
 ### Weight-Tile Lifecycle
 
-Design objective: across **up $\to$ ReLU $\to$ down** for a token tile, load each needed weight tile from HBM **once** and reuse it for that fused sequence (do not write the full $T \times H$ activation to HBM).
+Design objective: across **up → ReLU → down** for a token tile, load each needed weight tile from HBM **once** and reuse it for that fused sequence (do not write the full $T \times H$ activation to HBM).
 
 Preferred sequence:
 
@@ -139,13 +157,27 @@ control (mosaic_uniform_control):
   n_blocks = 1         # requires BT >= tpe (we set BT = tpe)
 ```
 
-With `reuse=1`, **one program $\leftrightarrow$ one token tile** per expert on the balanced headline. BlockSpecs map each program to that expert’s up/down weight blocks; the program processes its assigned tile. The intermediate activation remains inside the fused program rather than a full $T \times H$ HBM tensor.
+With `reuse=1`, **one program ↔ one token tile** per expert on the balanced headline. BlockSpecs map each program to that expert’s up/down weight blocks; the program processes its assigned tile. The intermediate activation remains inside the fused program rather than a full $T \times H$ HBM tensor.
 
 This does **not** establish that the entire expert’s weight matrices remain resident simultaneously in VMEM throughout execution.
 
-![Fused memory movement and weight lifecycle](figures/memory_lifecycle.svg)
+```mermaid
+flowchart LR
+  HBM[(HBM)]
+  Prog(["Fused Pallas program"])
+  Act["A intermediate"]
+  Ghost["Z[T,H] unfused ghost"]
+  HBM -->|"load X tile"| Prog
+  HBM -->|"load W_up"| Prog
+  HBM -->|"load W_down"| Prog
+  HBM -->|"load gate"| Prog
+  Prog --> Act
+  Act --> Prog
+  Prog -->|"store Y tile"| HBM
+  Prog -.->|"avoided write/read"| Ghost
+```
 
-Illustrates the fused computation sequence (including `gate_sorted`); the dashed coral ghost is the unfused $Z \in \mathbb{R}^{T \times H}$ HBM traffic. Not a claim of full-matrix VMEM residency.
+Solid edges = loads/stores performed. Dashed edge = avoided unfused $Z \in \mathbb{R}^{T \times H}$ HBM materialization (including `gate_sorted` in the fused path). Not a claim of full-matrix VMEM residency.
 
 ### Mosaic Execution Path
 
@@ -257,7 +289,7 @@ python -m moe_pallas.benchmark --kernel both --tiny --bt 8,16 --reuse 1,2 --figu
 | skewed | full | 0.454 | 0.015 |
 | skewed | proj | 0.421 | 0.010 |
 
-Effective throughput at balanced proj 0.418 ms ≈ **5.14 TFLOP/s** (FLOPs/$t$; not measured util). Follow-up sort-scope / multi-session run_ids: `20261029T092502Z`, `…507Z`, `…512Z`, fresh VM `…092820Z`. Skewed `full` slower than balanced `full` reproduces (~0.45–0.46 vs ~0.41–0.44 ms). `sort` alone ~0.17–0.23 ms — not additive with `proj` to explain `full`.
+Effective throughput at balanced proj 0.418 ms ≈ **5.14 TFLOP/s** (FLOPs / wall-time $t$; not measured util). Follow-up sort-scope / multi-session run_ids: `20261029T092502Z`, `…507Z`, `…512Z`, fresh VM `…092820Z`. Skewed `full` slower than balanced `full` reproduces (~0.45–0.46 vs ~0.41–0.44 ms). `sort` alone ~0.17–0.23 ms — not additive with `proj` to explain `full`.
 
 **Early fused A/B** (`run_id=20261104T054803Z`) — historical, **not** the submission headline:
 
@@ -332,7 +364,7 @@ Do not reopen on this workload:
 | Static unroll reduces overhead | 2×16 token tiles | Slower than BT=32 | No benefit |
 | Gate outside kernel | gate after Mosaic | ≤3% | Deprioritize |
 | Pad to larger BT on tpe=32 | BT=64 | Neutral/slower | Reject |
-| Larger M fixes Pallas-only MXU waste | Shape sweep T=8k→32k, `BT=T/E` | $S(T)$ **flat** | MXU packing redesign not justified |
+| Larger M fixes Pallas-only MXU waste | Shape sweep T=8k→32k, `BT=T/E` | $S(T)$ flat | MXU packing redesign not justified |
 | Stored `W_down` transpose | additive layout variant | ~0% `proj`; `full` worse | Reject |
 | `fuse_transposed_lhs_in_matmul` | CompilerParams flag | `proj` **slower** | Reject |
 | Extra in-program prefetch | `pltpu` async APIs | Structural null under one-tile/expert grid | Stop |

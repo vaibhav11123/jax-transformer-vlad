@@ -46,24 +46,52 @@ Frozen figure: [`figures/latency_closeout.png`](figures/latency_closeout.png). (
 ### MoE Computation
 
 Per expert:
-$$
+
+```math
 Y = \bigl(\mathrm{ReLU}(X W_{\mathrm{up}})\, W_{\mathrm{down}}\bigr) \odot g.
-$$
+```
+
 Tokens are sorted by expert; `group_sizes` holds tokens per expert.
 
 ### Ragged Dot Baseline
 
 [`ragged_baseline.py`](ragged_baseline.py): two `jax.lax.ragged_dot` calls + ReLU + gate. The intermediate $T\times H$ is written and read in HBM. StableHLO inspection shows specialised **`chlo.ragged_dot`** — this is a strong oracle, not a naive padded GEMM.
 
-![Unfused vs fused MoE paths](figures/moe_fusion.svg)
+```mermaid
+flowchart TB
+  subgraph unfused["Unfused: two ragged_dot"]
+    direction LR
+    Ux[X] --> Uup["ragged_dot up"]
+    Uup --> Uz["Z[T,H] in HBM"]
+    Uz --> Urelu[ReLU]
+    Urelu --> Udown["ragged_dot down"]
+    Udown --> Uy[Y]
+  end
+  subgraph fused["Fused: mosaic_uniform_control"]
+    direction LR
+    Fx[X] --> Fprog(["Pallas up-ReLU-down"])
+    Fprog --> Fy[Y]
+  end
+```
 
-Unfused materialises $Z \in \mathbb{R}^{T \times H}$ in HBM between projections; fused keeps up $\to$ ReLU $\to$ down inside one Pallas program (ReLU is not eliminated).
+Unfused materialises $Z \in \mathbb{R}^{T \times H}$ in HBM between projections; fused keeps up → ReLU → down inside one Pallas program (ReLU is not eliminated).
 
 ### Fused Pallas Kernel
 
 [`pallas_kernel.py`](pallas_kernel.py): `_fused_moe_mosaic_uniform` (control). BlockSpecs map each program to that expert’s up/down weight blocks; with `reuse=1`, one program processes one token tile. Up → ReLU → down stay inside the fused computation.
 
-![Frozen mosaic_uniform_control execution](figures/pallas_execution.svg)
+```mermaid
+flowchart LR
+  Xin["X tile"] --> Prog(["program e,k"])
+  Wup["W_up e"] --> Prog
+  Wdn["W_down e"] --> Prog
+  Gate["gate_sorted"] --> Prog
+  Prog --> Up["up dot"]
+  Up --> Relu[ReLU]
+  Relu --> Down["down dot"]
+  Down --> Mul["times g"]
+  Mul --> Yout["Y tile"]
+```
 
 $\mathrm{program}(e, k)$ under the frozen control ($\mathrm{BT}=\mathrm{tpe}$, $\mathrm{reuse}=1$, $n_{\mathrm{blocks}}=1$, $\mathrm{grid}=(E,1)$), including `gate_sorted`.
 
@@ -137,7 +165,7 @@ moe_pallas/
   KERNEL_DESIGN.md      # design + investigation record
   README.md             # this file
   results/              # comparison.csv, final_ab_summary.json, …
-  figures/              # latency_closeout.png + technical SVGs
+  figures/              # latency_closeout.png (Mermaid diagrams live in this README / KERNEL_DESIGN.md)
 ```
 
 Supporting probes (`shape_sweep.py`, `diagnose_routing.py`, `compiler_inspect.py`, …) live alongside; see the design doc for how they were used.
