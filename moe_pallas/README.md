@@ -4,11 +4,11 @@
 
 ### Exercise Objective
 
-Vlad’s Exercise 3: write a Pallas kernel that beats `jax.lax.ragged_dot` for \(F>D\) by fusing the expert up- and down-projections, measure a forward-pass speedup, and explain why. In this implementation \(E\) is the expert count and \(E \equiv F\) (regime \(E>D\)).
+Vlad’s Exercise 3: write a Pallas kernel that beats `jax.lax.ragged_dot` for $F > D$ by fusing the expert up- and down-projections, measure a forward-pass speedup, and explain why. In this implementation $E$ is the expert count and $E \equiv F$ (regime $E > D$).
 
 ### Implementation Summary
 
-Top-1 MoE MLP: up \(D\to H\), ReLU, down \(H\to D\). The unfused baseline runs two `ragged_dot` projections with a full intermediate activation of shape \(T\times H\). The fused Pallas Mosaic kernel performs up → ReLU → down in one program so that intermediate is not materialised as a full HBM tensor. Headline control: `mosaic_uniform_control` (`BT=32`, `reuse=1`).
+Top-1 MoE MLP: up $D \to H$, ReLU, down $H \to D$. The unfused baseline runs two `ragged_dot` projections with a full intermediate activation of shape $T \times H$. The fused Pallas Mosaic kernel performs up $\to$ ReLU $\to$ down in one program so that intermediate is not materialised as a full HBM tensor. Headline control: `mosaic_uniform_control` (`BT=32`, `reuse=1`).
 
 ---
 
@@ -45,15 +45,19 @@ Frozen figure: [`figures/latency_closeout.png`](figures/latency_closeout.png). (
 
 ### MoE Computation
 
-Per expert: \(Y = \mathrm{ReLU}(X W_{\mathrm{up}}) W_{\mathrm{down}} \cdot g\). Tokens are sorted by expert; `group_sizes` holds tokens per expert.
+Per expert:
+$$
+Y = \bigl(\mathrm{ReLU}(X W_{\mathrm{up}})\, W_{\mathrm{down}}\bigr) \odot g.
+$$
+Tokens are sorted by expert; `group_sizes` holds tokens per expert.
 
 ### Ragged Dot Baseline
 
-[`ragged_baseline.py`](ragged_baseline.py): two `jax.lax.ragged_dot` calls + ReLU + gate. The intermediate \(T\times H\) is written and read in HBM. StableHLO inspection shows specialised **`chlo.ragged_dot`** — this is a strong oracle, not a naive padded GEMM.
+[`ragged_baseline.py`](ragged_baseline.py): two `jax.lax.ragged_dot` calls + ReLU + gate. The intermediate $T\times H$ is written and read in HBM. StableHLO inspection shows specialised **`chlo.ragged_dot`** — this is a strong oracle, not a naive padded GEMM.
 
 ![Unfused vs fused MoE paths](figures/moe_fusion.svg)
 
-Unfused materialises `Z[T,H]` in HBM between projections; fused keeps up → ReLU → down inside one Pallas program (ReLU is not eliminated).
+Unfused materialises $Z \in \mathbb{R}^{T \times H}$ in HBM between projections; fused keeps up $\to$ ReLU $\to$ down inside one Pallas program (ReLU is not eliminated).
 
 ### Fused Pallas Kernel
 
@@ -61,7 +65,7 @@ Unfused materialises `Z[T,H]` in HBM between projections; fused keeps up → ReL
 
 ![Frozen mosaic_uniform_control execution](figures/pallas_execution.svg)
 
-`program(e, k)` under the frozen control (`BT=tpe`, `reuse=1`, `n_blocks=1`, `grid=(E,1)`), including `gate_sorted`.
+$\mathrm{program}(e, k)$ under the frozen control ($\mathrm{BT}=\mathrm{tpe}$, $\mathrm{reuse}=1$, $n_{\mathrm{blocks}}=1$, $\mathrm{grid}=(E,1)$), including `gate_sorted`.
 
 ### Routing and Execution
 
@@ -106,7 +110,7 @@ Same-session A/B: one process, identical tensors/routing, compile excluded, medi
 
 ### Why Fusion Helps
 
-Fusion avoids materialising and rereading the intermediate \(T\times H\) activation in HBM. The baseline’s specialised `ragged_dot` is still beaten on the balanced headline by keeping that intermediate inside the fused Pallas program.
+Fusion avoids materialising and rereading the intermediate $T\times H$ activation in HBM. The baseline’s specialised `ragged_dot` is still beaten on the balanced headline by keeping that intermediate inside the fused Pallas program.
 
 ### Memory-Traffic Analysis
 
@@ -114,7 +118,7 @@ A simplified traffic model estimates approximately **1.24×** lower HBM traffic 
 
 ### Performance Limitations
 
-- Shape sweep: relative speedup stayed flat as tokens/expert grew — small-\(M\) MXU packing is **not** supported as the dominant Pallas-specific limit ([`KERNEL_DESIGN.md`](KERNEL_DESIGN.md) §6).
+- Shape sweep: relative speedup stayed flat as tokens/expert grew — small-$M$ MXU packing is **not** supported as the dominant Pallas-specific limit ([`KERNEL_DESIGN.md`](KERNEL_DESIGN.md) §6).
 - Skewed routing: worklist Mosaic is ~1.02–1.04× in **kernel-only** measurements; end-to-end pack/scatter remains slower — **not** a full forward-pass win.
 - BT×reuse, multi-block, layout, and prefetch variants did not unlock 2×/3× ([`KERNEL_DESIGN.md`](KERNEL_DESIGN.md) §7). Mosaic dumps were unavailable on this Colab runtime.
 - **We do not claim 2× or 3×.**
