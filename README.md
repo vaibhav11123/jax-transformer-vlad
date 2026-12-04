@@ -7,6 +7,9 @@ Vlad Feinberg exercises — built from scratch using JAX, Flax NNX, and Optax.
   Walkthrough: https://youtu.be/ji2_hHj-UI4  
   Report PDF: https://drive.google.com/file/d/1I59jP0TeVZS3I9O9pTMRt_lG1YfIEnZ7/view?usp=sharing
 - **Exercise 3:** fused MoE Pallas + `ragged_dot` baseline in [`moe_pallas/`](moe_pallas/README.md)
+- **Exercise 4:** scaling-book Chapter 1 (roofline) in [`scaling_book/`](scaling_book/README.md)  
+  Walkthrough: https://youtu.be/v2ZcoJzPZx0  
+  Solutions: [`scaling_book/chapter01_solutions.pdf`](scaling_book/chapter01_solutions.pdf)
 
 ## What it does
 Trains a ~10M parameter transformer to perform up to 3-digit addition.
@@ -81,6 +84,16 @@ chinchilla/
 moe_pallas/         # fused MoE Pallas + ragged_dot baseline
 ```
 
+### Exercise 4 — folder `scaling_book/`
+Walkthrough: https://youtu.be/v2ZcoJzPZx0  
+Solutions: [`scaling_book/chapter01_solutions.pdf`](scaling_book/chapter01_solutions.pdf)
+
+```
+scaling_book/
+  chapter01_solutions.pdf   # handwritten Chapter 1 roofline answers
+  README.md
+```
+
 ## Reproduce
 ```bash
 git clone https://github.com/vaibhav11123/jax-transformer-vlad
@@ -151,6 +164,13 @@ count and \(E \equiv F\) (regime \(E>D\)).
 
 Details: [`moe_pallas/README.md`](moe_pallas/README.md).  
 Figure: [`moe_pallas/figures/latency_closeout.png`](moe_pallas/figures/latency_closeout.png).
+
+## Exercise 4 — Scaling book Chapter 1
+
+Handwritten solutions for [Roofline Analysis](https://jax-ml.github.io/scaling-book/roofline/) (Q1–5).
+
+- Walkthrough: https://youtu.be/v2ZcoJzPZx0
+- PDF: [`scaling_book/chapter01_solutions.pdf`](scaling_book/chapter01_solutions.pdf)
 
 ## Dependencies
 Core: jax, flax, optax, wandb, numpy, matplotlib.
